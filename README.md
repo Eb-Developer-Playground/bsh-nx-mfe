@@ -1,109 +1,155 @@
-# New Nx Repository
+# BSH Nx MFE — Angular Shell + React Micro-Frontend
 
-<a alt="Nx logo" href="https://nx.dev" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/nrwl/nx/master/images/nx-logo.png" width="45"></a>
-
-✨ Your new, shiny [Nx workspace](https://nx.dev) is ready ✨.
-
-[Learn more about this workspace setup and its capabilities](https://nx.dev/docs/technologies/typescript/introduction?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or run `npx nx graph` to visually explore what was created. Now, let's get you up to speed!
-## Finish your Nx platform setup
-
-🚀 [Finish setting up your workspace](https://cloud.nx.app/connect/nqiX3xETkA) to get faster builds with remote caching, distributed task execution, and self-healing CI. [Learn more about Nx Cloud](https://nx.dev/ci/intro/why-nx-cloud).
-## Generate a library
-
-```sh
-npx nx g @nx/js:lib packages/pkg1 --publishable --importPath=@my-org/pkg1
-```
-
-## Run tasks
-
-To build the library use:
-
-```sh
-npx nx run pkg1:build
-```
-
-To run any task with Nx use:
-
-```sh
-npx nx run <project-name>:<target>
-```
-
-These targets are either [inferred automatically](https://nx.dev/docs/concepts/inferred-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or defined in the `project.json` or `package.json` files.
-
-[More about running tasks in the docs &raquo;](https://nx.dev/docs/features/run-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Versioning and releasing
-
-To version and release the library use
+Nx monorepo with an **Angular 22** shell hosting a **React 19** remote micro-frontend via [Native Federation](https://github.com/angular-architects/native-federation).
 
 ```
-npx nx release
+┌─────────────────────────────────────┐
+│  Angular Shell                      │
+│  localhost:4200                     │
+│  ┌───────────────────────────────┐  │
+│  │ /react-app                    │  │
+│  │ ┌─────────────────────────┐   │  │
+│  │ │  React Remote           │   │  │
+│  │ │  (loaded via federation)│   │  │
+│  │ └─────────────────────────┘   │  │
+│  └───────────────────────────────┘  │
+└─────────────────────────────────────┘
 ```
 
-Pass `--dry-run` to see what would happen without actually releasing the library.
+## Prerequisites
 
-[Learn more about Nx release &raquo;](https://nx.dev/docs/features/manage-releases?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+- **Node.js** >= 20
+- **npm** >= 10
+- **Git**
 
-## Keep TypeScript project references up to date
+## Quick Start
 
-Nx automatically updates TypeScript [project references](https://www.typescriptlang.org/docs/handbook/project-references.html) in `tsconfig.json` files to ensure they remain accurate based on your project dependencies (`import` or `require` statements). This sync is automatically done when running tasks such as `build` or `typecheck`, which require updated references to function correctly.
+### 1. Start the React remote
 
-To manually trigger the process to sync the project graph dependencies information to the TypeScript project references, run the following command:
+The remote lives in a separate project at `/Users/owen_adirah/WebstormProjects/react-mf1`.
 
-```sh
-npx nx sync
+```bash
+# Terminal 1: Build the remote (first time or after changes)
+cd /Users/owen_adirah/WebstormProjects/react-mf1
+npm install
+npm run build:dev
+
+# Start the CORS asset server
+node serve-cors.mjs
 ```
 
-You can enforce that the TypeScript project references are always in the correct state when running in CI by adding a step to your CI job configuration that runs the following command:
+The remote is now available at **http://localhost:4201**.
 
-```sh
-npx nx sync:check
+> The CORS server serves the built `dist/` directory with `Access-Control-Allow-Origin: *` headers. It also falls back to `public/` for assets like `icons.svg`.
+
+### 2. Start the Angular shell
+
+```bash
+# Terminal 2
+cd /Users/owen_adirah/WebstormProjects/bsh-nx-mfe
+npm install
+npx nx run shell:serve
 ```
 
-[Learn more about nx sync](https://nx.dev/reference/nx-commands#sync)
+The shell starts at **http://localhost:4200**.
 
-## Nx Cloud
+### 3. Open the app
 
-Nx Cloud ensures a [fast and scalable CI](https://nx.dev/nx-cloud?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) pipeline. It includes features such as:
+- **Home**: http://localhost:4200
+- **React MFE**: http://localhost:4200/react-app
 
-- [Remote caching](https://nx.dev/docs/features/ci-features/remote-cache?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task distribution across multiple machines](https://nx.dev/docs/features/ci-features/distribute-task-execution?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Automated e2e test splitting](https://nx.dev/docs/features/ci-features/split-e2e-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task flakiness detection and rerunning](https://nx.dev/docs/features/ci-features/flaky-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+## Development
 
-### Set up CI (non-Github Actions CI)
+### Shell (Angular)
 
-**Note:** This is only required if your CI provider is not GitHub Actions.
+```bash
+# Serve with HMR
+npx nx run shell:serve
 
-Use the following command to configure a CI workflow for your workspace:
+# Production build
+npx nx run shell:build --configuration=production
 
-```sh
-npx nx g ci-workflow
+# Lint
+npx nx run shell:lint
+
+# Test
+npx nx run shell:test
 ```
 
-[Learn more about Nx on CI](https://nx.dev/docs/features/ci-features?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+### Remote (React)
 
-## Install Nx Console
+```bash
+# Standalone dev (Vite — runs outside of shell)
+npm run dev
 
-Nx Console is an editor extension that enriches your developer experience. It lets you run tasks, generate code, and improves code autocompletion in your IDE. It is available for VSCode and IntelliJ.
+# MFE build (esbuild + Native Federation)
+npm run build:dev
 
-[Install Nx Console &raquo;](https://nx.dev/docs/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+# Start CORS server (required for shell to load the remote)
+node serve-cors.mjs
+```
 
-## 🔗 Learn More
+### Watching for changes
 
-- [Nx Documentation](https://nx.dev/docs)
-- [Crafting Your Workspace Tutorial](https://nx.dev/docs/getting-started/tutorials/crafting-your-workspace)
-- [Module Boundaries](https://nx.dev/docs/features/enforce-module-boundaries)
-- [Releasing Packages](https://nx.dev/docs/features/manage-releases)
-- [Nx Plugins](https://nx.dev/docs/concepts/nx-plugins)
-- [Nx Cloud](https://nx.dev/nx-cloud)
+For active development, run the remote build in watch mode:
 
-## 💬 Community
+```bash
+# Terminal 1: build + watch
+cd react-mf1
+node build.mjs --dev
 
-Join the Nx community:
+# Terminal 2: CORS server (restart only when serve-cors.mjs changes)
+node serve-cors.mjs
 
-- [Discord](https://go.nx.dev/community)
-- [X (Twitter)](https://twitter.com/nxdevtools)
-- [LinkedIn](https://www.linkedin.com/company/nrwl)
-- [YouTube](https://www.youtube.com/@nxdevtools)
-- [Blog](https://nx.dev/blog)
+# Terminal 3: Angular shell
+npx nx run shell:serve
+```
+
+Changes to `src/` files trigger an automatic rebuild. Refresh the shell browser to see updates.
+
+> **Note**: The `--dev` flag leaves the esbuild builder running and watching for file changes.
+
+## Project Structure
+
+```
+bsh-nx-mfe/                              # Nx monorepo
+├── apps/shell/                          # Angular host
+│   ├── public/federation.manifest.json  # Remote registry
+│   ├── src/
+│   │   ├── app/react-remote/            # Angular → React bridge component
+│   │   ├── main.ts                      # initFederation → bootstrap
+│   │   └── bootstrap.ts                 # Angular bootstrap
+│   └── federation.config.mjs            # Shell federation config
+├── nx.json                              # Nx workspace config
+└── package.json
+
+react-mf1/                               # React 19 remote (separate project)
+├── src/
+│   ├── bootstrap.tsx                    # MFE entry → exports mount()
+│   ├── main.tsx                         # Standalone entry (custom element)
+│   └── App.tsx                          # React app
+├── build.mjs                            # esbuild + federation builder
+├── serve-cors.mjs                       # CORS asset server
+├── federation.config.js                 # Remote federation config
+└── package.json
+```
+
+## Architecture
+
+See [docs/architecture.md](./docs/architecture.md) for full details on:
+
+- Micro-frontend architecture and data flow
+- Native Federation setup and dependency sharing
+- CSS injection strategy (remote styles in Angular shell)
+- Asset serving (CORS server, SVG fallback)
+- Key architecture decisions and rationale
+
+## Troubleshooting
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| `TypeError: m is not a function` | CJS/ESM interop issue with ReactDOM | Run `node build.mjs --dev` (fileReplacements handle this) |
+| Remote renders without styles | CSS not injected by Native Federation runtime | `ReactRemoteComponent` fetches `remoteEntry.json` and injects CSS |
+| `icons.svg` 404 | SVG not in `dist/` (esbuild doesn't copy `public/`) | `serve-cors.mjs` falls back to `public/` directory |
+| CORS errors in console | Missing CORS headers on asset server | Use `serve-cors.mjs` instead of Vite dev server |
+| Angular DevTools warning | Cross-origin dev tools extension | Safe to ignore in development |
